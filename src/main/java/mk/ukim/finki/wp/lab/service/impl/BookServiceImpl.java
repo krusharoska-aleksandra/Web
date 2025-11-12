@@ -20,7 +20,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public List<Book> ListAll() {
+    public List<Book> listAll() {
         return bookRepository.findAll();
     }
 

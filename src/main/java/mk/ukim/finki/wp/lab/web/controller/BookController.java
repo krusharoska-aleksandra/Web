@@ -1,5 +1,6 @@
 package mk.ukim.finki.wp.lab.web.controller;
 
+import jakarta.servlet.http.HttpSession;
 import mk.ukim.finki.wp.lab.model.Book;
 import mk.ukim.finki.wp.lab.service.BookService;
 import org.springframework.stereotype.Controller;
@@ -18,29 +19,31 @@ public class BookController {
     }
 
     @GetMapping
+    @SuppressWarnings("unchecked")
     public String getBooksPage(@RequestParam(required = false) String error,
                                @RequestParam(required = false) String filterName,
-                               @RequestParam(required = false) String filterRating,
-                               Model model) {
+                               @RequestParam(required = false) Double filterRating,
+                               Model model,
+                               HttpSession session) {
         if (error != null) {
             model.addAttribute("error", error);
         }
 
         List<Book> books;
+        List<String> reservations = (List<String>) session.getAttribute("reservations");
         double averageRating = -1;
-        try {
-            averageRating = Double.parseDouble(filterRating);
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
+        if (filterRating != null) {
+            averageRating = filterRating;
         }
 
         if (filterName != null && averageRating != -1) {
             books = bookService.searchBooks(filterName, averageRating);
         } else {
-            books = bookService.ListAll();
+            books = bookService.listAll();
         }
 
         model.addAttribute("books", books);
+        model.addAttribute("reservations", reservations);
 
         return "listBooks";
     }
@@ -75,7 +78,7 @@ public class BookController {
         return "book-form";
     }
 
-    @GetMapping("/edit/{bookId}")
+    @PostMapping("/edit/{bookId}")
     public String editBook(@PathVariable Long bookId,
                            @RequestParam String title,
                            @RequestParam String genre,

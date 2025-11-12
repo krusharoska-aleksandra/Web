@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Controller
 @RequestMapping("/bookReservation")
 public class BookReservationController {
@@ -40,6 +43,7 @@ public class BookReservationController {
     }
 
     @PostMapping
+    @SuppressWarnings("unchecked")
     public String postBookReservation(@RequestParam String selectedTitle,
                                       @RequestParam String readerName,
                                       @RequestParam String readerAddress,
@@ -54,6 +58,14 @@ public class BookReservationController {
         model.addAttribute("bookTitle", bookReservation.getBookTitle());
         model.addAttribute("clientIp", request.getRemoteAddr());
         model.addAttribute("numberOfCopies", bookReservation.getNumberOfCopies());
+
+        List<String> reservations = new ArrayList<>();
+        Object lastReservation = request.getSession().getAttribute("reservations");
+        if (lastReservation != null) {
+            reservations = (List<String>) lastReservation;
+        }
+        reservations.add(bookReservation.getBookTitle());
+        request.getSession().setAttribute("reservations", reservations);
 
         return "reservationConfirmation";
     }

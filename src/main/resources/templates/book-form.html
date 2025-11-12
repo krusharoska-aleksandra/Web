@@ -18,14 +18,20 @@
 </head>
 <body>
 <header>
-    <h1>Welcome to our Book Reservation Admin Panel</h1>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-5">
+                <h1>Welcome to our Book Reservation Panel</h1>
+            </div>
+        </div>
+    </div>
 </header>
 <main>
     <div class="container">
         <div class="row">
             <div class="col-md-5">
                 <h2 th:text="${bookId != null ? 'Edit' : 'Add'} + ' book:'"></h2>
-                <form method="post" th:action="@{${bookId == null ? '/add' : '/edit/' + bookId}}">
+                <form method="post" th:action="@{${bookId == null ? '/books/add' : '/books/edit/' + bookId}}">
 
                     <div class="form-group">
                         <label for="title">Title</label>
@@ -33,7 +39,7 @@
                                class="form-control"
                                id="title"
                                name="title"
-                               th:value="${title != null} ? ${title} : ''"
+                               th:value="${title}"
                                required
                                placeholder="Enter book title">
                     </div>
@@ -43,7 +49,7 @@
                                class="form-control"
                                id="genre"
                                name="genre"
-                               th:value="${genre != null} ? ${genre} : ''"
+                               th:value="${genre}"
                                placeholder="Enter genre">
                     </div>
                     <div class="form-group">
@@ -52,7 +58,7 @@
                                class="form-control"
                                id="averageRating"
                                name="averageRating"
-                               th:value="${averageRating != null} ? ${averageRating} : ''"
+                               th:value="${averageRating}"
                                placeholder="Enter average rating">
                     </div>
                     <div class="form-group">
@@ -61,7 +67,7 @@
                                class="form-control"
                                id="authorId"
                                name="authorId"
-                               th:value="${authorId != null} ? ${authorId} : ''"
+                               th:value="${authorId}"
                                placeholder="Enter author id">
                     </div>
                     <button th:text="${bookId != null ? 'Edit' : 'Add'} + ' book'" type="submit"></button>
