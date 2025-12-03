@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Book Reservation - Welcome and choose a Book</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
+          integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"
+            integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo"
+            crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"
+            integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
+            crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"
+            integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM"
+            crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/e59232f0a1.js" crossorigin="anonymous"></script>
+    <style type="text/css">
+        body {
+            width: 800px;
+            margin: auto;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        form {
+            margin-top: 20px;
+        }
+
+        .book-option {
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .book-option:hover {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Welcome to our Book Reservation App</h1><br>
+</header>
+<main>
+    <h2>Book reservations:</h2>
+    <ul>
+        <li th:each="r : ${reservations}" th:text="${r}"></li>
+    </ul>
+
+    <form action="/books" method="GET">
+        <h2>Filter books by author:</h2>
+        <select name="filterAuthorId" required>
+            <option value="-1" th:selected="${filteredId == -1}">None</option>
+            <option th:each="author : ${authors}" th:value="${author.getId()}"
+                    th:text="${author.getName()} + ' ' + ${author.getSurname()}"
+                    th:selected="${filteredId == author.getId()}"></option>
+        </select>
+        <br/>
+        <button type="submit">Filter</button>
+    </form>
+
+    <form action="/bookReservation" method="POST">
+        <h2>Choose a book:</h2>
+        <ul style="list-style-type: none; padding-left: 0;">
+            <li th:each="book, iStat : ${books}" class="book-option">
+                <input type="radio"
+                       name="selectedTitle"
+                       th:id="${'book-' + #strings.replace(book.title,' ','-')}"
+                       th:value="${book.title}"
+                       th:checked="${iStat.first}">
+                <label th:for="${'book-' + #strings.replace(book.title,' ','-')}"
+                       th:text="'Title: ' + ${book.title} + ', Genre: ' + ${book.genre} + ', Rating: ' + ${book.averageRating}">
+                </label>
+                <button type="submit" name="edit" th:formaction="@{'/books/book-form/' + ${book.getId()}}"
+                        formmethod="get" formnovalidate>
+                    Edit
+                </button>
+                <button type="submit" name="delete" th:formaction="@{'/books/delete/' + ${book.getId()}}"
+                        formmethod="post" formnovalidate>
+                    Delete
+                </button>
+            </li>
+        </ul>
+
+        <a href="/books/book-form" class="btn btn-outline-dark">Add New Book</a>
+
+        <h2>Enter your information:</h2>
+        <label>Your Name:</label>
+        <input type="text" name="readerName" required><br/>
+        <label>Your Address:</label>
+        <input type="text" name="readerAddress" required><br/>
+
+        <h2>Choose number of copies:</h2>
+        <input type="number" name="numCopies" min="1" max="10" required><br/>
+        <br/>
+        <input type="submit" value="Reserve Book">
+    </form>
+
+</main>
+</body>
+</html>
